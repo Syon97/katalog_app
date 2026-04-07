@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// ─────────────────────────────────────────────
-/// CATALOG EVENTS
-/// User actions that trigger state changes
+/// CATALOG EVENTS — WITH SEARCH
 /// ─────────────────────────────────────────────
 
 abstract class CatalogEvent extends Equatable {
@@ -12,7 +11,6 @@ abstract class CatalogEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Load initial products (first page)
 class LoadProducts extends CatalogEvent {
   final String? category;
   final String? sortBy;
@@ -23,19 +21,16 @@ class LoadProducts extends CatalogEvent {
   List<Object?> get props => [category, sortBy];
 }
 
-/// Load next page (infinite scroll)
 class LoadMoreProducts extends CatalogEvent {
   const LoadMoreProducts();
 }
 
-/// Refresh products (pull-to-refresh)
 class RefreshProducts extends CatalogEvent {
   const RefreshProducts();
 }
 
-/// Change category filter
 class ChangeCategoryFilter extends CatalogEvent {
-  final String? category;  // null = "All"
+  final String? category;
 
   const ChangeCategoryFilter(this.category);
 
@@ -43,12 +38,35 @@ class ChangeCategoryFilter extends CatalogEvent {
   List<Object?> get props => [category];
 }
 
-/// Change sort order
 class ChangeSortOrder extends CatalogEvent {
-  final String? sortBy;  // "price_asc" | "price_desc" | "rating" | null
+  final String? sortBy;
 
   const ChangeSortOrder(this.sortBy);
 
   @override
   List<Object?> get props => [sortBy];
+}
+
+/// NEW: Search event
+// class SearchProducts extends CatalogEvent {
+//   final String query;
+
+//   const SearchProducts(this.query);
+
+//   @override
+//   List<Object?> get props => [query];
+// }
+
+class SearchProductsEvent extends CatalogEvent {
+  final String query;
+
+  const SearchProductsEvent(this.query);
+
+  @override
+  List<Object?> get props => [query];
+}
+
+/// NEW: Clear search
+class ClearSearch extends CatalogEvent {
+  const ClearSearch();
 }

@@ -2,8 +2,7 @@ import 'package:equatable/equatable.dart';
 import '../../domain/models/product.dart';
 
 /// ─────────────────────────────────────────────
-/// CATALOG STATES
-/// All possible UI states for the catalog screen
+/// CATALOG STATES — WITH SEARCH
 /// ─────────────────────────────────────────────
 
 abstract class CatalogState extends Equatable {
@@ -13,17 +12,14 @@ abstract class CatalogState extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Initial state - nothing loaded yet
 class CatalogInitial extends CatalogState {
   const CatalogInitial();
 }
 
-/// Loading first page
 class CatalogLoading extends CatalogState {
   const CatalogLoading();
 }
 
-/// Products loaded successfully
 class CatalogLoaded extends CatalogState {
   final List<Product> products;
   final int currentPage;
@@ -31,7 +27,8 @@ class CatalogLoaded extends CatalogState {
   final bool hasMore;
   final String? activeCategory;
   final String? activeSortBy;
-  final bool isLoadingMore;  // true when loading next page
+  final String? searchQuery;  // NEW: track search query
+  final bool isLoadingMore;
 
   const CatalogLoaded({
     required this.products,
@@ -40,8 +37,12 @@ class CatalogLoaded extends CatalogState {
     required this.hasMore,
     this.activeCategory,
     this.activeSortBy,
+    this.searchQuery,  // NEW
     this.isLoadingMore = false,
   });
+
+  /// Is this a search result?
+  bool get isSearchMode => searchQuery != null && searchQuery!.isNotEmpty;
 
   @override
   List<Object?> get props => [
@@ -51,10 +52,10 @@ class CatalogLoaded extends CatalogState {
         hasMore,
         activeCategory,
         activeSortBy,
+        searchQuery,
         isLoadingMore,
       ];
 
-  /// CopyWith for immutable updates
   CatalogLoaded copyWith({
     List<Product>? products,
     int? currentPage,
@@ -62,7 +63,9 @@ class CatalogLoaded extends CatalogState {
     bool? hasMore,
     String? activeCategory,
     String? activeSortBy,
+    String? searchQuery,
     bool? isLoadingMore,
+    bool clearSearch = false,  // Flag to clear search
   }) {
     return CatalogLoaded(
       products: products ?? this.products,
@@ -71,12 +74,12 @@ class CatalogLoaded extends CatalogState {
       hasMore: hasMore ?? this.hasMore,
       activeCategory: activeCategory ?? this.activeCategory,
       activeSortBy: activeSortBy ?? this.activeSortBy,
+      searchQuery: clearSearch ? null : (searchQuery ?? this.searchQuery),
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
 }
 
-/// Error state
 class CatalogError extends CatalogState {
   final String message;
 
@@ -86,12 +89,12 @@ class CatalogError extends CatalogState {
   List<Object?> get props => [message];
 }
 
-/// Empty state - no products found
 class CatalogEmpty extends CatalogState {
   final String message;
+  final String? searchQuery;  // NEW: track what was searched
 
-  const CatalogEmpty([this.message = 'No products found']);
+  const CatalogEmpty([this.message = 'No products found', this.searchQuery]);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, searchQuery];
 }

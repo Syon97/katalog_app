@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:katalog_app/features/catalog/domain/repositories/product_repository_impl.dart';
+import 'package:katalog_app/features/catalog/domain/usecases/search_products.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -32,9 +33,12 @@ class CatalogPage extends StatelessWidget {
         final remoteDataSource = ProductRemoteDataSourceImpl(apiService);
         final repository = ProductRepositoryImpl(remoteDataSource);
         final getProducts = GetProducts(repository);
+        final searchProducts = SearchProducts(repository);
 
-        return CatalogBloc(getProducts: getProducts)
-          ..add(const LoadProducts());  // Load products on init
+        return CatalogBloc(
+          getProducts: getProducts, 
+          searchProducts: searchProducts
+        )..add(const LoadProducts());  // Load products on init
       },
       child: const _CatalogView(),
     );
